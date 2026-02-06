@@ -1,0 +1,1 @@
+export { getCurrentCoordinate } from './coordinate'
