@@ -1,0 +1,12 @@
+{
+  "ignore": ["**/routeTree.gen.ts", "dist", "node_modules"],
+  "semi": false,
+  "printWidth": 100,
+  "singleQuote": true,
+  "trailingComma": "none",
+  "useTabs": false,
+  "endOfLine": "lf",
+  "tabWidth": 2,
+  "bracketSameLine": true,
+  "plugins": ["prettier-plugin-tailwindcss"]
+}
