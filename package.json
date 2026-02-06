@@ -4,7 +4,10 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "data:enrich": "node --experimental-strip-types scripts/enrich-data-cli.ts",
+    "predev": "node --experimental-strip-types scripts/ensure-data.ts",
     "dev": "vite",
+    "prebuild": "node --experimental-strip-types scripts/ensure-data.ts",
     "build": "tsc -b && vite build",
     "lint:check": "eslint .",
     "preview": "vite preview",
