@@ -3,6 +3,11 @@ export interface WeatherEntity {
   maxTemp: number
   minTemp: number
   weatherIcon: string
+  humidity: number
+  windSpeed: number
+  feelsLike: number
+  uvIndex: number
+  uvDescription: string
   hourlyForecast: HourlyForecast[]
 }
 
@@ -29,13 +34,19 @@ export interface OpenMeteoResponse {
     temperature_2m: string
     weather_code: string
     is_day: string
+    relative_humidity_2m: string
+    wind_speed_10m: string
+    apparent_temperature: string
   }
   current: {
     time: string
     interval: number
     temperature_2m: number // 현재 기온
     weather_code: number // 날씨 상태 코드 (WMO)
-    is_day: number
+    is_day: number // 낮여부
+    relative_humidity_2m: number // 습도
+    wind_speed_10m: number // 체감온도
+    apparent_temperature: number // 풍속
   }
 
   // 시간대별 데이터
@@ -45,6 +56,7 @@ export interface OpenMeteoResponse {
     weather_code: string
     precipitation: string
     is_day: string
+    uv_index: string
   }
   hourly: {
     time: string[] // ISO8601 시간 배열
@@ -52,6 +64,7 @@ export interface OpenMeteoResponse {
     weather_code: number[] // 날씨 상태 코드 (WMO)
     precipitation: number[] // 강수량 배열
     is_day: number[]
+    uv_index: number[] // 자외선 배열
   }
 
   // 일별 데이터 (최고/최저 기온)

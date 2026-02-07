@@ -1,11 +1,26 @@
 import type { OpenMeteoResponse, WeatherEntity } from './types'
 
 export const mapToWeatherEntity = (data: OpenMeteoResponse): WeatherEntity => {
+  // 현재 자외선 지수 처리
+  const now = new Date()
+  now.setMinutes(0, 0, 0)
+  const currentHourISO = now.toISOString().substring(0, 16)
+  const currentIndex = Math.max(
+    data.hourly.time.findIndex((t: string) => t.startsWith(currentHourISO)),
+    0
+  )
+  const currentUvIndex = data.hourly.uv_index[currentIndex]
+
   return {
     currentTemp: Math.round(data.current.temperature_2m),
     maxTemp: Math.round(data.daily.temperature_2m_max[0]),
     minTemp: Math.round(data.daily.temperature_2m_min[0]),
     weatherIcon: getWeatherEmoji(data.current.weather_code, !!data.current.is_day),
+    humidity: Math.round(data.current.relative_humidity_2m),
+    windSpeed: Math.round(data.current.wind_speed_10m),
+    feelsLike: Math.round(data.current.apparent_temperature),
+    uvIndex: Math.round(currentUvIndex),
+    uvDescription: getUVDescription(currentUvIndex),
     hourlyForecast: data.hourly.time.map((time, index) => {
       const hour = new Date(time).getHours()
       return {
@@ -69,4 +84,12 @@ export const getSchemaByWeatherCode = (code: number) => {
     default:
       return { emoji: '🌡️', description: '정보 없음' }
   }
+}
+
+const getUVDescription = (uvIndex: number): string => {
+  if (uvIndex >= 11) return '위험! 외출을 피하세요.'
+  if (uvIndex >= 8) return '매우 높음. 그늘에 머무르세요.'
+  if (uvIndex >= 6) return '높음. 모자와 선글라스 필수!'
+  if (uvIndex >= 3) return '보통. 자외선 차단제를 바르세요.'
+  return '낮음. 야외 활동에 적당해요.'
 }
