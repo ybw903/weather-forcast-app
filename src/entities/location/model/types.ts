@@ -5,6 +5,7 @@ export interface LocationEntity {
   sido: string
   sigungu: string
   dong: string
+  ri: string
 }
 
 export interface DividedLocations {

@@ -9,9 +9,10 @@ export const useLocations = () => {
     select: (rawData) => {
       return rawData.reduce<DividedLocations>(
         (acc, [id, lat, lon]) => {
-          const [sido, sigungu, dong] = id.split('-')
-          const entity: LocationEntity = { id, lat, lon, sido, sigungu, dong }
+          const [sido, sigungu = '', dong = '', ri = ''] = id.split('-')
+          const entity: LocationEntity = { id, lat, lon, sido, sigungu, dong, ri }
 
+          // 리 역시 동에 포함
           if (dong) acc.dongs.push(entity)
           else if (sigungu) acc.sigungus.push(entity)
           else acc.sidos.push(entity)
