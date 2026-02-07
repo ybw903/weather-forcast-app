@@ -15,8 +15,8 @@ export const fetchWeather = async ({
   const params = new URLSearchParams({
     latitude: String(lat),
     longitude: String(lon),
-    current: 'temperature_2m,weather_code', // 현재 기온, 날씨 상태
-    hourly: 'temperature_2m,weather_code', // 시간대별 기온
+    current: 'temperature_2m,weather_code,is_day', // 현재 기온, 날씨 상태, 낮여부
+    hourly: 'temperature_2m,weather_code,precipitation,is_day', // 시간대별 기온, 날씨상태, 강수량, 낮여부
     daily: 'temperature_2m_max,temperature_2m_min', // 최고/최저 기온
     timezone: 'auto', // 현지 시간 자동 맞춤
     forecast_days: '1' // 오늘 데이터만
