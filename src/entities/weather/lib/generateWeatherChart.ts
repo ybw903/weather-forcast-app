@@ -1,4 +1,4 @@
-export const generateCurvePath = (data: number[], height: number, itemWidth: number) => {
+export const generateWeatherChart = (data: number[], height: number, itemWidth: number) => {
   if (data.length === 0) return { curvePath: '', points: [] }
 
   const minTemp = Math.min(...data)
