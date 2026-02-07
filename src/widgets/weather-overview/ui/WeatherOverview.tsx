@@ -1,3 +1,4 @@
+import { ToggleFavoriteButton } from '@/features/favorite-location'
 import { useNearestLocation } from '@/entities/location'
 import { useCurrentCoordinate } from '@/entities/coordinate'
 import { WeatherCard, useWeather, WeatherHourlyForecast } from '@/entities/weather'
@@ -29,6 +30,7 @@ export const WeatherOverview = () => {
                 <p className="mt-1 text-sm text-slate-400">현재 위치 날씨</p>
               </>
             }
+            action={<ToggleFavoriteButton location={currentLocation} />}
             weather={weather}
           />
         )}
