@@ -30,3 +30,19 @@ export const findNearestLocation = (
   // 3순위: 시도 단위에서 탐색
   return getNearestFromPool(sidos)
 }
+
+export const findLocationById = (
+  id: string,
+  locations: DividedLocations
+): LocationEntity | null => {
+  return (
+    locations.dongs.find((loc) => loc.id === id) ||
+    locations.sigungus.find((loc) => loc.id === id) ||
+    locations.sidos.find((loc) => loc.id === id) ||
+    null
+  )
+}
+
+export const getLocationName = (location: LocationEntity) => {
+  return [location.sido, location.sigungu, location.dong, location.ri].join(' ')
+}

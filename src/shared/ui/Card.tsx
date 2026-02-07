@@ -1,12 +1,11 @@
-import type { PropsWithChildren } from 'react'
 import clsx from 'clsx'
 
-interface CardProps {
+interface CardProps extends React.ComponentProps<'div'> {
   size?: 'sm' | 'md'
   className?: string
 }
 
-export const Card = ({ className, size = 'md', ...props }: PropsWithChildren<CardProps>) => {
+export const Card = ({ className, size = 'md', ...props }: CardProps) => {
   return (
     <div
       className={clsx(
