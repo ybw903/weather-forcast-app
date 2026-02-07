@@ -1,4 +1,5 @@
 import { Star } from 'lucide-react'
+import { toast } from 'sonner'
 import type { LocationEntity } from '@/entities/location'
 import { useFavoriteLocationStore } from '../model/use-favorite-location-store'
 
@@ -12,11 +13,9 @@ export const ToggleFavoriteButton = ({ location }: ToggleFavoriteButtonProps) =>
   const addFavoriteLocation = useFavoriteLocationStore((state) => state.addFavoriteLocation)
   const removeFavoriteLocation = useFavoriteLocationStore((state) => state.removeFavoriteLocation)
 
-  const handleToggle = (e: React.MouseEvent) => {
-    e.stopPropagation()
-
+  const handleToggle = () => {
     if (!isFavorite && isFull) {
-      // TODO: show warning
+      toast.warning('즐겨찾기는 최대 6개까지 추가가능합니다.')
       return
     }
     if (isFavorite) {
