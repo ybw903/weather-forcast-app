@@ -1,12 +1,15 @@
 import { useParams, useRouter } from '@tanstack/react-router'
 
 import { ToggleFavoriteButton } from '@/features/favorite-location'
-import { useLocationById } from '@/entities/location'
+import { getLocationName, useLocationById } from '@/entities/location'
 import {
   WeatherCard,
   useWeather,
   WeatherHourlyForecast,
-  WeatherMetricCard
+  WeatherMetricCard,
+  WeatherCardSkeleton,
+  WeatherHourlyForecastSkeleton,
+  WeatherMetricCardSkeleton
 } from '@/entities/weather'
 
 export const DetailPage = () => {
@@ -14,11 +17,23 @@ export const DetailPage = () => {
   const { id } = useParams({ from: '/detail/$id/' })
 
   const { location } = useLocationById(id)
-  const { data: weather } = useWeather(location?.lat, location?.lon)
+  const { data: weather, isLoading: isWeatherLoading } = useWeather(location?.lat, location?.lon)
 
   const handleGoBack = () => {
     router.history.go(-1)
   }
+
+  const weatherMetrics = [
+    { label: '습도', value: `${weather?.humidity}%`, icon: '💧' },
+    {
+      label: '자외선',
+      value: weather?.uvIndex || 0,
+      icon: '☀️',
+      description: weather?.uvDescription
+    },
+    { label: '풍속', value: `${weather?.windSpeed}m/s`, icon: '💨' },
+    { label: '체감온도', value: `${weather?.feelsLike}°`, icon: '🌡️' }
+  ]
 
   return (
     <main className="min-h-screen bg-slate-50 pb-10 font-sans antialiased">
@@ -38,13 +53,14 @@ export const DetailPage = () => {
         <section className="mb-10 grid grid-cols-1 gap-6 lg:grid-cols-10">
           {/* 현재 날씨 */}
           <div className="lg:col-span-6">
-            {weather && location && (
+            {!location || !weather || isWeatherLoading ? (
+              <WeatherCardSkeleton />
+            ) : (
               <WeatherCard
                 weather={weather}
                 title={
                   <h3 className="pr-12 text-xl leading-tight font-bold text-slate-900">
-                    {[location.sido, location.sigungu, location.dong, location.ri].join(' ') ||
-                      '위치 정보 확인 중...'}
+                    {getLocationName(location)}
                   </h3>
                 }
               />
@@ -53,24 +69,28 @@ export const DetailPage = () => {
 
           {/* 상세 지표 그리드  */}
           <div className="grid grid-cols-2 grid-rows-2 gap-4 lg:col-span-4">
-            {weather && (
-              <>
-                <WeatherMetricCard label="습도" value={`${weather.humidity}%`} icon="💧" />
-                <WeatherMetricCard
-                  label="자외선"
-                  value={weather.uvIndex}
-                  icon="☀️"
-                  description={weather.uvDescription}
-                />
-                <WeatherMetricCard label="풍속" value={`${weather.windSpeed}m/s`} icon="💨" />
-                <WeatherMetricCard label="체감온도" value={`${weather.feelsLike}°`} icon="🌡️" />
-              </>
-            )}
+            <>
+              {weatherMetrics.map((metric) =>
+                !weather || isWeatherLoading ? (
+                  <WeatherMetricCardSkeleton
+                    key={metric.label}
+                    hasDescription={!!metric.description}
+                    {...metric}
+                  />
+                ) : (
+                  <WeatherMetricCard key={metric.label} {...metric} />
+                )
+              )}
+            </>
           </div>
         </section>
 
         <section className="w-full overflow-hidden pb-5">
-          {weather && <WeatherHourlyForecast hourlyForecast={weather.hourlyForecast} />}
+          {!weather || isWeatherLoading ? (
+            <WeatherHourlyForecastSkeleton cols={12} />
+          ) : (
+            <WeatherHourlyForecast hourlyForecast={weather.hourlyForecast} />
+          )}
         </section>
       </div>
     </main>

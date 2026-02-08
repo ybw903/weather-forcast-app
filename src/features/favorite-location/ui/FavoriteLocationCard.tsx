@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 
-import { useWeather } from '@/entities/weather'
+import { useWeather, WeatherInfo, WeatherInfoSkeleton } from '@/entities/weather'
 import { getLocationName } from '@/entities/location'
 import { Card } from '@/shared/ui/Card'
 
@@ -16,7 +16,10 @@ export const FavoriteLocationCard = ({
   const navigate = useNavigate()
 
   const { removeFavoriteLocation, updateFavoriteLocationAlias } = useFavoriteLocationStore()
-  const { data: weather } = useWeather(favoriteLocation.lat, favoriteLocation.lon)
+  const { data: weather, isLoading: isWeatherLoading } = useWeather(
+    favoriteLocation.lat,
+    favoriteLocation.lon
+  )
 
   const [isEditing, setIsEditing] = useState(false)
   const [editAlias, setEditAlias] = useState(favoriteLocation.alias)
@@ -91,31 +94,18 @@ export const FavoriteLocationCard = ({
       </div>
 
       {/* 행정주소 */}
-      <div className="mb-3">
+      <div>
         <p className="text-xs text-slate-500" title={locationName}>
           {locationName}
         </p>
       </div>
 
       {/* 날씨 정보 */}
-      <div className="flex items-center justify-between">
-        <span className="text-4xl font-black tracking-tighter text-slate-900">
-          {weather?.currentTemp ?? '--'}°
-        </span>
-        <span className="text-3xl">{weather?.weatherIcon}</span>
-      </div>
-
-      {/* 당일 최저/최고 기온 */}
-      <div className="mt-3 flex gap-3 text-[13px] font-extrabold">
-        <span className="flex items-center text-rose-500">
-          <span className="mr-0.5 text-[10px] opacity-70">최고 </span>
-          {weather?.maxTemp ?? '--'}°
-        </span>
-        <span className="flex items-center text-sky-500">
-          <span className="mr-0.5 text-[10px] opacity-70">최저 </span>
-          {weather?.minTemp ?? '--'}°
-        </span>
-      </div>
+      {!weather || isWeatherLoading ? (
+        <WeatherInfoSkeleton size="sm" />
+      ) : (
+        <WeatherInfo weather={weather} size="sm" />
+      )}
     </Card>
   )
 }

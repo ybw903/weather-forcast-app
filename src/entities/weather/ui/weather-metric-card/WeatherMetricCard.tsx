@@ -1,5 +1,6 @@
-import { Card } from '@/shared/ui'
 import type { ReactNode } from 'react'
+
+import { Card } from '@/shared/ui'
 
 interface WeatherMetricCardProps {
   label: string

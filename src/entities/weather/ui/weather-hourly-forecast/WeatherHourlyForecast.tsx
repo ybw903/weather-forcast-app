@@ -1,8 +1,8 @@
 import { useMemo } from 'react'
 import { Card } from '@/shared/ui/Card'
 
-import { generateWeatherChart } from '../lib/generateWeatherChart'
-import type { HourlyForecast } from '../model/types'
+import { generateWeatherChart } from '../../lib/generateWeatherChart'
+import type { HourlyForecast } from '../../model/types'
 
 interface HourlyForecastProps {
   hourlyForecast: HourlyForecast[]

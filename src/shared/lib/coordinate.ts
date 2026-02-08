@@ -26,13 +26,9 @@ export const getCurrentCoordinate = (): Promise<Coords> => {
     const handleError = (error: GeolocationPositionError) => {
       switch (error.code) {
         case error.PERMISSION_DENIED:
-          reject(new Error('사용자가 위치 정보 공유를 거부했습니다.'))
-          break
         case error.POSITION_UNAVAILABLE:
-          reject(new Error('위치 정보를 사용할 수 없습니다.'))
-          break
         case error.TIMEOUT:
-          reject(new Error('위치 정보를 가져오는 시간이 초과되었습니다.'))
+          reject(error)
           break
         default:
           reject(new Error('알 수 없는 에러가 발생했습니다.'))
@@ -42,4 +38,9 @@ export const getCurrentCoordinate = (): Promise<Coords> => {
 
     navigator.geolocation.getCurrentPosition(handleSuccess, handleError, options)
   })
+}
+
+export const isGeolocationPositionError = (error: unknown): error is GeolocationPositionError => {
+  if (!error) return false
+  return error instanceof GeolocationPositionError
 }
