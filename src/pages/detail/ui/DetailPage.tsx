@@ -36,63 +36,62 @@ export const DetailPage = () => {
   ]
 
   return (
-    <main className="min-h-screen bg-slate-50 pb-10 font-sans antialiased">
-      <div className="mx-auto max-w-screen-md px-5 lg:max-w-screen-lg">
-        <header className="mb-6 flex items-center justify-between pt-6 sm:pt-10">
-          <div className="flex items-center gap-4">
-            <button
-              onClick={handleGoBack}
-              className="rounded-full p-2 transition-colors hover:bg-slate-100">
-              〈
-            </button>
-            <h1 className="text-xl font-bold text-slate-800">지역 상세 날씨</h1>
-          </div>
-          {location && <ToggleFavoriteButton location={location} />}
-        </header>
+    <>
+      <header className="mb-6 flex items-center justify-between pt-6 sm:pt-10">
+        <div className="flex items-center gap-4">
+          <button
+            onClick={handleGoBack}
+            className="rounded-full p-2 transition-colors hover:bg-slate-100">
+            〈
+          </button>
+          <h1 className="text-xl font-bold text-slate-800">지역 상세 날씨</h1>
+        </div>
+        {location && <ToggleFavoriteButton location={location} />}
+      </header>
 
-        <section className="mb-10 grid grid-cols-1 gap-6 lg:grid-cols-10">
-          {/* 현재 날씨 */}
-          <div className="lg:col-span-6">
-            {!location || !weather || isWeatherLoading ? (
-              <WeatherCardSkeleton />
-            ) : (
-              <WeatherCard
-                weather={weather}
-                title={
-                  <h3 className="pr-12 text-xl leading-tight font-bold text-slate-900">
-                    {getLocationName(location)}
-                  </h3>
-                }
-              />
-            )}
-          </div>
-
-          {/* 상세 지표 그리드  */}
-          <div className="grid grid-cols-2 grid-rows-2 gap-4 lg:col-span-4">
-            <>
-              {weatherMetrics.map((metric) =>
-                !weather || isWeatherLoading ? (
-                  <WeatherMetricCardSkeleton
-                    key={metric.label}
-                    hasDescription={!!metric.description}
-                    {...metric}
-                  />
-                ) : (
-                  <WeatherMetricCard key={metric.label} {...metric} />
-                )
-              )}
-            </>
-          </div>
-        </section>
-
-        <section className="w-full overflow-hidden pb-5">
-          {!weather || isWeatherLoading ? (
-            <WeatherHourlyForecastSkeleton cols={12} />
+      <section className="mb-10 grid grid-cols-1 gap-6 lg:grid-cols-10">
+        {/* 현재 날씨 */}
+        <div className="lg:col-span-6">
+          {!location || !weather || isWeatherLoading ? (
+            <WeatherCardSkeleton />
           ) : (
-            <WeatherHourlyForecast hourlyForecast={weather.hourlyForecast} />
+            <WeatherCard
+              weather={weather}
+              title={
+                <h3 className="pr-12 text-xl leading-tight font-bold text-slate-900">
+                  {getLocationName(location)}
+                </h3>
+              }
+            />
           )}
-        </section>
-      </div>
-    </main>
+        </div>
+
+        {/* 상세 지표 그리드  */}
+        <div className="grid grid-cols-2 grid-rows-2 gap-4 lg:col-span-4">
+          <>
+            {weatherMetrics.map((metric) =>
+              !weather || isWeatherLoading ? (
+                <WeatherMetricCardSkeleton
+                  key={metric.label}
+                  hasDescription={!!metric.description}
+                  {...metric}
+                />
+              ) : (
+                <WeatherMetricCard key={metric.label} {...metric} />
+              )
+            )}
+          </>
+        </div>
+      </section>
+
+      {/* WeatherHourlyForecast 영역 */}
+      <section className="w-full overflow-hidden pb-5">
+        {!weather || isWeatherLoading ? (
+          <WeatherHourlyForecastSkeleton cols={12} />
+        ) : (
+          <WeatherHourlyForecast hourlyForecast={weather.hourlyForecast} />
+        )}
+      </section>
+    </>
   )
 }

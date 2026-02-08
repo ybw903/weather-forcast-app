@@ -1,28 +1,44 @@
+import { useEffect, useRef } from 'react'
 import { Link } from '@tanstack/react-router'
 import type { LocationEntity } from '@/entities/location'
 
 interface SearchLocationResultProps {
   searchResults: LocationEntity[]
   searchKeyword: string
+  activeIndex?: number
 }
 
 export const SearchLocationResult = ({
   searchResults,
-  searchKeyword
+  searchKeyword,
+  activeIndex = -1
 }: SearchLocationResultProps) => {
+  const activeLocationRef = useRef<HTMLLIElement>(null)
+
+  useEffect(() => {
+    if (activeLocationRef.current) {
+      activeLocationRef.current.scrollIntoView({
+        behavior: 'smooth',
+        block: 'nearest'
+      })
+    }
+  }, [activeIndex])
+
   return (
     <div className="animate-in fade-in absolute z-50 mt-2 w-full overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-xl">
       {searchResults && searchResults.length > 0 ? (
         <ul className="max-h-60 overflow-y-auto py-2">
-          {searchResults.map((location) => (
+          {searchResults.map((location, index) => (
             <li
+              ref={index === activeIndex ? activeLocationRef : null}
               key={location.id}
-              className="border-b border-slate-50 px-5 py-4 transition-all last:border-none hover:bg-slate-50">
+              className={`border-b border-slate-50 px-5 py-4 transition-all last:border-none hover:bg-slate-50 ${
+                index === activeIndex ? 'bg-slate-50' : ''
+              }`}>
               <Link
                 className="group flex items-center gap-3"
                 to={'/detail/$id'}
-                params={{ id: location.id }}
-                search={{ lat: location.lat, lon: location.lon }}>
+                params={{ id: location.id }}>
                 <div className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-400 transition-colors group-hover:bg-indigo-100 group-hover:text-indigo-600">
                   <span className="text-sm">📍</span>
                 </div>
