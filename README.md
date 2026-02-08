@@ -1,73 +1,101 @@
-# React + TypeScript + Vite
+# 🌤 날씨 예보 애플리케이션 (Weather Forecast App)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Open-Meteo API를 활용하여 실시간 날씨 정보와 시간대별 예보를 제공하는 React 기반 애플리케이션입니다.
 
-Currently, two official plugins are available:
+## 🚀 빠른 시작
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+**1. 의존성 설치**
 
-## React Compiler
+패키지 매니저는 `pnpm`을 사용합니다.
 
-The React Compiler is currently not compatible with SWC. See [this issue](https://github.com/vitejs/vite-plugin-react/issues/428) for tracking the progress.
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```sh
+pnpm i
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+**2. 행정구역 데이터 전처리(Optional)**
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+```sh
+pnpm run data:enrich  #node v22.6 이상에서만 동작합니다.
+```
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+**3. 실행**
+
+```sh
+pnpm run dev
+```
+
+## ✨ 주요 기능 구현 내용
+
+**1. 날씨 정보**
+
+- 다차원 날씨 데이터 제공: Open Meteo API를 활용하여 실시간 현재 날씨, 시간별 추이 데이터를 통합 제공합니다.
+- 어댑터 패턴(Adapter Pattern) 적용: 외부 API의 복잡한 데이터 구조를 내부 엔티티 형식으로 변환하는 전용 어댑터를 구현하여, UI 컴포넌트와의 결합도를 낮추고 데이터 일관성을 확보했습니다.
+
+**2. 현재 위치**
+
+- 앱 진입 시 Geolocation API를 통해 사용자의 현재 좌표를 식별합니다.
+- 위치 권한 요청이나 타임아웃 등 비정기적 에러 발생 시, TanStack Query의 retry 전략을 통해 자동 재시도를 수행하여 데이터 로딩의 안정성을 높였습니다.
+
+**3. 장소 검색**
+
+- 장소 검색 시, 행정구역 데이터를 위경도 좌표와 1:1로 매칭한 전처리 JSON을 활용합니다.
+- 검색어 입력 시 동 > 시군구 > 시도 순의 주소 체계로 정렬하여 사용자가 원하는 목적지를 직관적으로 찾을 수 있도록 구현했습니다.
+
+**4. 즐겨찾기**
+
+- Zustand와 persist 미들웨어를 사용하여 즐겨찾기 목록을 로컬스토리지에 동기화, 새로고침 후에도 데이터가 유지됩니다.
+- 사용자 경험(UX) 방어 로직:
+  - 최대 저장 갯수, 초과 시 토스트 알림을 통해 예외 상황을 안내합니다.
+  - 인라인 편집(Inline Editing): 즐겨찾기 카드의 별칭을 별도의 모달 없이 수정할 수 있도록 설계하여 작업의 흐름(Flow)을 깨뜨리지 않는 UX를 제공합니다.
+
+## 🧠 기술적 의사결정 및 이유
+
+**1.Open-Meteo API 선택**
+
+- 배경: 실시간 기상 데이터를 획득하기 위한 외부 인터페이스 선택 필요.
+- 의사결정: Open-Meteo API 채택.
+- 이유:
+  - 보안성: API Key를 요구하지 않아 클라이언트 측에서의 키 노출 위험(Security Leak)을 원천 차단할 수 있습니다.
+  - 편의성: 단일 엔드포인트 호출만으로 현재 날씨, 시간별 예보, 일간 데이터를 모두 수신할 수 있어 네트워크 비용을 절감합니다.
+- 한계점: 기상청 대비 국내 국지적 기상 변화 반영 속도가 느릴 수 있으며, 일부 네트워크 지연이 발생하나 어댑터 패턴을 통해 데이터 구조를 규격화하여 향후 API 교체가 용이하도록 설계했습니다.
+
+**2. 위치,장소 데이터 전처리**
+
+- 배경: Geolocation 좌표와 행정구역 명칭 간의 매핑 시스템이 필요했습니다.
+- 의사결정: Node.js 기반 데이터 전처리 및 JSON 정적 데이터 활용.
+- 이유:
+  - Zero-API 호출: 검색 시마다 유료/제한적인 지오코딩 API를 호출하는 대신, [기상청 동네예보 지점좌표 데이터](https://data.kma.go.kr/community/board/detailBoard.do)와 행정구역 2만여 건의 데이터를 전처리하여 클라이언트 사이드에서 즉각적인 검색 결과를 보장했습니다.
+- 한계점:
+  - 두 데이터 간 전처리 로직을 구현했으나, 행정구역 단위의 차이로 인해 일부 지역에서 위치 부정확성이 발생할 수 있습니다.
+  - 향후 개선: 지오코딩 API 도입을 통해 데이터의 정밀도를 높이는 방향으로 고도화가 필요함을 인지하고 있습니다.
+
+**3.Zustand를 활용한 즐겨찾기 상태관리**
+
+- 배경: 즐겨찾기 장소의 영속성 유지(Persistence)가 필요했습니다.
+
+- 의사결정: Zustand + Persist Middleware 선택.
+
+- 이유:
+  - 오버엔지니어링 방지: 최대 6개의 소규모 데이터를 저장하기 위해 IndexedDB를 도입하는 대신, 가볍고 직관적인 Zustand를 선택했습니다.
+
+  - 코드 일관성: 별도의 로직 없이 persist 미들웨어만으로 로컬스토리지 동기화가 가능하여 비즈니스 로직에만 집중할 수 있었습니다.
+
+## 💻 기술 스택
+
+- **Framework**: React19
+- **Router**: TanStack Router
+- **State Management**: TanStack Query, Zustand (with Persist Middleware)
+- **Build Tools**: Vite
+- **Styling**: Tailwind CSS
+
+## 📂 프로젝트 구조 (요약)
+
+```sh
+src/
+├── app/                # Provider, Router, QueryClient 초기 설정
+├── pages/              # 페이지 컴포넌트
+├── widgets/            # 화면 단위 UI 조합
+├── features/           # 사용자 액션 중심 기능
+├── entities/           # 도메인 엔티티 및 도메인 데이터를 기반으로 UI 요소
+└── shared/             # 공통 유틸, 공통 UI 컴포넌트
 ```
