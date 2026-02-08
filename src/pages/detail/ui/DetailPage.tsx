@@ -1,4 +1,4 @@
-import { useParams, useRouter } from '@tanstack/react-router'
+import { Link, useParams, useRouter } from '@tanstack/react-router'
 
 import { ToggleFavoriteButton } from '@/features/favorite-location'
 import { getLocationName, useLocationById } from '@/entities/location'
@@ -11,12 +11,13 @@ import {
   WeatherHourlyForecastSkeleton,
   WeatherMetricCardSkeleton
 } from '@/entities/weather'
+import { Card } from '@/shared/ui'
 
 export const DetailPage = () => {
   const router = useRouter()
   const { id } = useParams({ from: '/detail/$id/' })
 
-  const { location } = useLocationById(id)
+  const { location, isNotFound } = useLocationById(id)
   const { data: weather, isLoading: isWeatherLoading } = useWeather(location?.lat, location?.lon)
 
   const handleGoBack = () => {
@@ -49,49 +50,63 @@ export const DetailPage = () => {
         {location && <ToggleFavoriteButton location={location} />}
       </header>
 
-      <section className="mb-10 grid grid-cols-1 gap-6 lg:grid-cols-10">
-        {/* 현재 날씨 */}
-        <div className="lg:col-span-6">
-          {!location || !weather || isWeatherLoading ? (
-            <WeatherCardSkeleton />
-          ) : (
-            <WeatherCard
-              weather={weather}
-              title={
-                <h3 className="pr-12 text-xl leading-tight font-bold text-slate-900">
-                  {getLocationName(location)}
-                </h3>
-              }
-            />
-          )}
-        </div>
+      {isNotFound ? (
+        <Card className={'flex min-h-74 flex-col items-center justify-center gap-8'}>
+          <p className={'text-lg font-bold text-slate-400'}>
+            해당 장소의 정보가 제공되지 않습니다.
+          </p>
 
-        {/* 상세 지표 그리드  */}
-        <div className="grid grid-cols-2 grid-rows-2 gap-4 lg:col-span-4">
-          <>
-            {weatherMetrics.map((metric) =>
-              !weather || isWeatherLoading ? (
-                <WeatherMetricCardSkeleton
-                  key={metric.label}
-                  hasDescription={!!metric.description}
-                  {...metric}
-                />
+          <Link to={'/'} className="rounded-xl border border-slate-200 p-4 text-sm font-semibold">
+            홈으로 돌아가기
+          </Link>
+        </Card>
+      ) : (
+        <>
+          <section className="mb-10 grid grid-cols-1 gap-6 lg:grid-cols-10">
+            {/* 현재 날씨 */}
+            <div className="lg:col-span-6">
+              {!location || !weather || isWeatherLoading ? (
+                <WeatherCardSkeleton />
               ) : (
-                <WeatherMetricCard key={metric.label} {...metric} />
-              )
-            )}
-          </>
-        </div>
-      </section>
+                <WeatherCard
+                  weather={weather}
+                  title={
+                    <h3 className="pr-12 text-xl leading-tight font-bold text-slate-900">
+                      {getLocationName(location)}
+                    </h3>
+                  }
+                />
+              )}
+            </div>
 
-      {/* WeatherHourlyForecast 영역 */}
-      <section className="w-full overflow-hidden pb-5">
-        {!weather || isWeatherLoading ? (
-          <WeatherHourlyForecastSkeleton cols={12} />
-        ) : (
-          <WeatherHourlyForecast hourlyForecast={weather.hourlyForecast} />
-        )}
-      </section>
+            {/* 상세 지표 그리드  */}
+            <div className="grid grid-cols-2 grid-rows-2 gap-4 lg:col-span-4">
+              <>
+                {weatherMetrics.map((metric) =>
+                  isWeatherLoading ? (
+                    <WeatherMetricCardSkeleton
+                      key={metric.label}
+                      hasDescription={!!metric.description}
+                      {...metric}
+                    />
+                  ) : (
+                    <WeatherMetricCard key={metric.label} {...metric} />
+                  )
+                )}
+              </>
+            </div>
+          </section>
+
+          {/* WeatherHourlyForecast 영역 */}
+          <section className="w-full overflow-hidden pb-5">
+            {!weather || isWeatherLoading ? (
+              <WeatherHourlyForecastSkeleton cols={12} />
+            ) : (
+              <WeatherHourlyForecast hourlyForecast={weather.hourlyForecast} />
+            )}
+          </section>
+        </>
+      )}
     </>
   )
 }
