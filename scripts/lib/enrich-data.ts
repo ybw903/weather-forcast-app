@@ -43,8 +43,12 @@ export function enrichData() {
       const parts = id.split('-')
       const sido = parts[0]
       const sigungu = parts[1] || ''
+      const dong = parts[2] || ''
 
-      const coords = coordMap[id] || sigunguFallback[`${sido}-${sigungu}`] || sidoFallback[sido]
+      const coords =
+        coordMap[`${sido}-${sigungu}-${dong}`] ||
+        sigunguFallback[`${sido}-${sigungu}`] ||
+        sidoFallback[sido]
 
       if (!coords) return null
       return [id, coords.lat, coords.lon]
