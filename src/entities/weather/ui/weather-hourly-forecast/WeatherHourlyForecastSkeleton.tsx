@@ -13,7 +13,7 @@ export const WeatherHourlyForecastSkeleton = ({ cols = 7 }: WeatherHourlyForecas
 
       <div className="scrollbar-hide relative w-full overflow-x-auto">
         <div className="flex gap-8 pb-2">
-          {Array.from({ length: cols }, (_, i) => i).map((item, idx) => (
+          {Array.from({ length: cols }, (_, i) => i).map((_item, idx) => (
             <div key={idx} className="flex min-w-14 flex-col items-center">
               <Skeleton className="mb-2 h-4 w-12" />
               <Skeleton className="mb-2 h-8 w-6 rounded-full" />
